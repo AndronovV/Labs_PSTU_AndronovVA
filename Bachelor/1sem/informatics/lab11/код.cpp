@@ -474,16 +474,25 @@ void DoubleLinkedList::clear()
 
 int main()
 {
-    
-    int k = 5;
-    int* array = new int[k]{1,2,3,4,5};
-    DoubleLinkedList list;
-    list.Add(0, k, array);
+    OneLinkedList list;
+    list.pushBack(10);
+    list.pushFront(0);
+    list.insertBefore(0, 1);
     list.print();
-    cout << list.head->data << ' ' << list.tail->data;
+    list.erase(0, 2);
+    list.insertAfterObj(10, 100);
+    list.insertBeforeObj(10, 1000);
+    list.print();
+    list.sort();
+    list.print();
+    list.clear();
+    list.print();
 
-    /*
+    cout << endl;
+    
     DoubleLinkedList list1;
+    list1.pushBack(10);
+    list1.pushFront(0);
     list1.insertBefore(0, 1);
     list1.print();
     list1.erase(0, 2);
@@ -493,5 +502,5 @@ int main()
     list1.sort();
     list1.print();
     list1.clear();
-    list1.print();*/
+    list1.print();
 }

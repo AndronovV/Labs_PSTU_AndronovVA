@@ -23,9 +23,9 @@ void coppy_file(int n)
 
     for (int i = 1; i <= n; ++i)
     {
+        getline(f1, row);
         if (i % 2 == 0)
         {
-            getline(f1, row);
             f2 << row << endl;
         }
     }
