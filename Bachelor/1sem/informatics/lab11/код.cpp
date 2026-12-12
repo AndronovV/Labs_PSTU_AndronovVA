@@ -392,7 +392,7 @@ void DoubleLinkedList::erase(int index, int k)
 }
 void DoubleLinkedList::Add(int index, int k, int* a)
 {
-    if (index < 0 || k < 0) return;
+    if (index < 0 || k < 0 || index > size) return;
     if (index == 0)
     {
         pushFront(a[0]);
@@ -400,13 +400,13 @@ void DoubleLinkedList::Add(int index, int k, int* a)
         for (int i = 1; i < k; ++i)
         {
             DLLNode* newNode = new DLLNode(a[i]);
-            newNode->next = cur->next;
-            newNode->prev = cur;
-            if (cur->next != nullptr)
-                cur->next->prev = newNode;
+            newNode->prev = cur->prev;
+            newNode->next = cur;
+            if (cur->prev != nullptr)
+                cur->prev->next = newNode;
             else
-                tail = newNode;
-            cur->next = newNode;
+                head = newNode;
+            cur->prev = newNode;
             cur = cur->next;
         }
         size += k-1;
@@ -417,14 +417,14 @@ void DoubleLinkedList::Add(int index, int k, int* a)
         for (int i = 0; i < k; ++i)
         {
             DLLNode* newNode = new DLLNode(a[i]);
-            newNode->next = cur->next;
-            newNode->prev = cur;
-            cur = cur->next;
+            newNode->prev = cur->prev;
+            newNode->next = cur;
             if (cur->next != nullptr)
-                cur->next->prev = newNode;
+                cur->prev->next = newNode;
             else
-                tail = newNode;
-            cur->next = newNode;
+                head = newNode;
+            cur->prev = newNode;
+            cur = newNode->next;
         }
         size += k;
     }
@@ -471,9 +471,481 @@ void DoubleLinkedList::clear()
     tail = nullptr;
     size = 0;
 }
+struct QNode
+{
+    int data;
+    QNode* next;
+    QNode(int value)
+    {
+        data = value;
+        next = nullptr;
+    }
+};
+struct mQueue
+{
+    QNode* head;
+    QNode* tail;
+    int size;
+    mQueue()
+    {
+        head = nullptr;
+        tail = nullptr;
+        size = 0;
+    }
+    void pushFront(int value);
+    void pushBack(int value);
+    void popFront();
+    void popBack();
+    void insetBefore(int index, int value);
+    void insetAfter(int index, int value);
+    void insetBeforeObj(int obj, int value);
+    void insetAfterObj(int obj, int value);
+    void erase(int index, int k);
+    void add(int index, int k, int* a);
+    void print();
+    void sort();
+    void clear();
+};
+void mQueue::pushBack(int value)
+{
+    QNode* newNode = new QNode(value);
+    if (size == 0)
+    {
+        head = newNode;
+        tail = newNode;
+    }
+    else
+    {
+        tail->next = newNode;
+        tail = newNode;
+    }
+    ++size;
+}
+void mQueue::pushFront(int value)
+{
+    pushBack(value);
+    for (int i = 0; i < size-1; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+}
+void mQueue::popFront()
+{
+    if (size == 0) return;
+    QNode* temp = head;
+    head = head->next;
+    delete temp;
+    --size;
+}
+void mQueue::popBack()
+{
+    if (size == 0) return;
+    for (int i = 1; i < size; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+    popFront();
+}
+void mQueue::insetBefore(int index, int value)
+{
+    if (index < 0 || index >= size) return;
+    for (int i = 0; i < index; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+    pushBack(value);
+    for (int i = index; i < size-1; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+}
+void mQueue::insetAfter(int index, int value)
+{
+    if (index < 0 || index >= size) return;
+    for (int i = 0; i <= index; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+    pushBack(value);
+    for (int i = index+1; i < size; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+}
+void mQueue::insetBeforeObj(int obj, int value)
+{
+    bool f = false;
+    int i = 0;
+    for (i; i < size && !f; ++i)
+    {
+        if (head->data == obj)
+        {
+            f = true;;
+        }
+        else
+        {
+            pushBack(head->data);
+            popFront();
+        }
+    }
+    if (f)
+    {
+        pushBack(value);
+        for (i; i < size; ++i)
+        {
+            pushBack(head->data);
+            popFront();
+        }
+    }
+}
+void mQueue::insetAfterObj(int obj, int value)
+{
+    bool f = false;
+    int i = 0;
+    for (i; i < size && !f; ++i)
+    {
+        if (head->data == obj)
+        {
+            f = true;;
+        }
+        pushBack(head->data);
+        popFront();
+    }
+    if (f)
+    {
+        pushBack(value);
+        for (i; i < size-1; ++i)
+        {
+            pushBack(head->data);
+            popFront();
+        }
+    }
+}
+void mQueue::erase(int index, int k)
+{
+    if (index < 0 || index >= size) return;
+    for (int i = 0; i < index; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+    for (int i = 0; i < k && i + index < size; ++i)
+    {
+        popFront();
+    }
+    for (int i = index; i < size; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+}
+void mQueue::add(int index, int k, int* a)
+{
+    if (index < 0 || index >= size) return;
+    for (int i = 0; i < index; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+    for (int i = 0; i < k; ++i)
+    {
+        pushBack(a[i]);
+    }
+    for (int i = index; i < size-k; ++i)
+    {
+        pushBack(head->data);
+        popFront();
+    }
+}
+void mQueue::print()
+{
+    for (int i = 0; i < size; ++i)
+    {
+        cout << head->data << ' ';
+        pushBack(head->data);
+        popFront();
+    }
+    cout << endl;
+}
+void mQueue::sort()
+{
+    for(int i = 1; i < size; ++i)
+    {
+        QNode* cur = head;
+        for(int j = i; j < size; ++j)
+        {
+            if (cur->next->data < cur->data)
+            {
+                int temp = cur->data;
+                cur->data = cur->next->data;
+                cur->next->data = temp;
+            }
+            cur = cur->next;
+        }
+    }
+}
+void mQueue::clear()
+{
+    for (int i = 0; i < size; ++i)
+    {
+        QNode* temp = head;
+        head = head->next;
+        delete temp;
+        --size;
+    }
+    head = nullptr;
+    tail = nullptr;
+    size = 0;
+}
+
+struct SNode
+{
+    int data;
+    SNode* next;
+    SNode(int value)
+    {
+        data = value;
+        next = nullptr;
+    }
+};
+struct mStack
+{
+    int size;
+    SNode* head;
+    mStack()
+    {
+        size = 0;
+        head = nullptr;
+    }
+    void pushFront(int value);
+    void pushBack(int value);
+    void popFront();
+    void popBack();
+    void insetBefore(int index, int value);
+    void insetAfter(int index, int value);
+    void insetBeforeObj(int obj, int value);
+    void insetAfterObj(int obj, int value);
+    void erase(int index, int k);
+    void add(int index, int k, int* a);
+    void print();
+    void sort();
+    void clear();
+};
+void mStack::pushFront(int value)
+{
+    SNode* newNode = new SNode(value);
+    newNode->next = head;
+    head = newNode;
+    ++size;
+}
+void mStack::pushBack(int value)
+{
+    int* array = new int[size];
+    int p_size = size;
+    for (int i = 0; i < p_size; ++i)
+    {
+        array[i] = head->data;
+        popFront();
+    }
+    pushFront(value);
+    for (int i = p_size-1; i >= 0; ++i)
+    {
+        pushFront(array[i]);
+    }
+    delete array;
+}
+void mStack::popFront()
+{
+    if (size == 0) return;
+    SNode* temp = head;
+    head = head->next;
+    delete temp;
+    --size;
+}
+void mStack::popBack()
+{
+    if (size == 0) return;
+    int* array = new int[size-1];
+    int p_size = size-1;
+    for (int i = 0; i < p_size; ++i)
+    {
+        array[i] = head->data;
+        popFront();
+    }
+    popFront();
+    for (int i = p_size-1; i >= 0; ++i)
+    {
+        pushFront(array[i]);
+    }
+    delete array;
+}
+void mStack::insetBefore(int index, int value)
+{
+    if (index < 0 || index >= size) return;
+    int* array = new int[index];
+    for (int i = 0; i < index; ++i)
+    {
+        array[i] = head->data;
+        popFront();
+    }
+    pushFront(value);
+    for (int i = index-1; i >= 0; ++i)
+    {
+        pushFront(array[i]);
+    }
+    delete array;
+}
+void mStack::insetAfter(int index, int value)
+{
+    if (index < 0 || index >= size) return;
+    insetBefore(index+1, value);
+}
+void mStack::insetBeforeObj(int obj, int value)
+{
+    int i = 0, p_size = size;
+    int *array = new int[p_size];
+    bool f = false;
+    for (i; i < p_size && !f; ++i)
+    {
+        if (head->data == obj)
+            f = true;
+        else
+        {
+            array[i] = head->data;
+            popFront();
+        }
+    }
+    if (f)
+    {
+        pushFront(value);
+        --i;
+    }
+    --i;
+    for (i; i >= 0; --i)
+    {
+        pushFront(array[i]);
+    }
+
+    delete array;
+}
+void mStack::insetAfterObj(int obj, int value)
+{
+    int i = 0, p_size = size;
+    int *array = new int[p_size];
+    bool f = false;
+    for (i; i < p_size && !f; ++i)
+    {
+        if (head->data == obj)
+            f = true;
+        array[i] = head->data;
+        popFront();
+    }
+    if (f)
+        pushFront(value);
+    --i;
+    for (i; i >= 0; --i)
+    {
+        pushFront(array[i]);
+    }
+    
+    delete array;
+}
+void mStack::erase(int index, int k)
+{
+    if (index < 0 || index >= size) return;
+    int* array = new int[index];
+    for (int i = 0; i < index; ++i)
+    {
+        array[i] = head->data;
+        popFront();
+    }
+    for (int i = 0; i < k && i + index < size; ++i)
+    {
+        popFront();
+    }
+    for (int i = index-1; i >= 0; --i)
+    {
+        pushFront(array[i]);
+    }
+    delete array;
+}
+void mStack::add(int index, int k, int* a)
+{
+    if (index < 0 || index >= size) return;
+    int* array = new int[index];
+    for (int i = 0; i < index; ++i)
+    {
+        array[i] = head->data;
+        popFront();
+    }
+    for (int i = 0; i < k; ++i)
+    {
+        pushFront(a[i]);
+    }
+    for (int i = index-1; i >= 0; --i)
+    {
+        pushFront(array[i]);
+    }
+    delete array;
+}
+void mStack::print()
+{
+    int p_size = size;
+    int *array = new int[p_size];
+    for (int i = 0; i < p_size; ++i)
+    {
+        cout << head->data << ' ';
+        array[i] = head->data;
+        popFront();
+    }
+    for (int i = p_size-1; i >= 0; --i)
+    {
+        pushFront(array[i]);
+    }
+    cout << endl;
+    delete array;
+}
+void mStack::sort()
+{
+    for(int i = 1; i < size; ++i)
+    {
+        SNode* cur = head;
+        for(int j = i; j < size; ++j)
+        {
+            if (cur->next->data < cur->data)
+            {
+                int temp = cur->data;
+                cur->data = cur->next->data;
+                cur->next->data = temp;
+            }
+            cur = cur->next;
+        }
+    }
+}
+void mStack::clear()
+{
+    for (int i = 0; i < size; ++i)
+    {
+        SNode* temp = head;
+        head = head->next;
+        delete temp;
+        --size;
+    }
+    head = nullptr;
+    size = 0;
+}
+const int n = 5;
 
 int main()
 {
+    int nums[] = {1, 2, 3, 4, 5};
+
     OneLinkedList list;
     list.pushBack(10);
     list.pushFront(0);
@@ -482,13 +954,12 @@ int main()
     list.erase(0, 2);
     list.insertAfterObj(10, 100);
     list.insertBeforeObj(10, 1000);
+    list.Add(1, n, nums);
     list.print();
     list.sort();
     list.print();
     list.clear();
     list.print();
-
-    cout << endl;
     
     DoubleLinkedList list1;
     list1.pushBack(10);
@@ -498,9 +969,40 @@ int main()
     list1.erase(0, 2);
     list1.insertAfterObj(10, 100);
     list1.insertBeforeObj(10, 1000);
+    list1.Add(1, n, nums);
     list1.print();
     list1.sort();
     list1.print();
     list1.clear();
     list1.print();
+
+    mQueue queue;
+    queue.pushBack(10);
+    queue.pushFront(0);
+    queue.insetBefore(0, 1);
+    queue.print();
+    queue.erase(0, 2);
+    queue.insetAfterObj(10, 100);
+    queue.insetBeforeObj(10, 1000);
+    queue.add(1, n, nums);
+    queue.print();
+    queue.sort();
+    queue.print();
+    queue.clear();
+    queue.print();
+
+    mStack stack;
+    stack.pushBack(10);
+    stack.pushFront(0);
+    stack.insetBefore(0, 1);
+    stack.print();
+    stack.erase(0, 2);
+    stack.insetAfterObj(10, 100);
+    stack.insetBeforeObj(10, 1000);
+    stack.add(1, n, nums);
+    stack.print();
+    stack.sort();
+    stack.print();
+    stack.clear();
+    stack.print();
 }
