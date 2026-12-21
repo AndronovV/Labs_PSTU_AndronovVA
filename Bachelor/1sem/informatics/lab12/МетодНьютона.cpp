@@ -28,10 +28,13 @@ double newton(fptr func, double l, double r, double e)
         return NULL;
     
     xn = x - func(x)/derivative(func, x);
+    cout << xn << endl;
     while (abs(x-xn) > e)
     {
         x = xn - func(xn)/derivative(func, xn);
         xn = x - func(x)/derivative(func, x);
+        cout << x << endl;
+        cout << xn << endl;
     }
     return xn;
 }

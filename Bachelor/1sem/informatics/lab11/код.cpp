@@ -206,6 +206,7 @@ void OneLinkedList::sort()
                 int temp = cur->data;
                 cur->data = cur->next->data;
                 cur->next->data = temp;
+                print();
             }
             cur = cur->next;
         }
@@ -453,6 +454,7 @@ void DoubleLinkedList::sort()
                 int temp = n->data;
                 n->data = n->prev->data;
                 n->prev->data = temp;
+                print();
             }
             n = n->prev;
         }
@@ -675,19 +677,34 @@ void mQueue::print()
 }
 void mQueue::sort()
 {
-    for(int i = 1; i < size; ++i)
+    mQueue sorted;
+    while (size != 0)
     {
-        QNode* cur = head;
-        for(int j = i; j < size; ++j)
+        int val = head->data;
+        popFront();
+        bool inserted = false;
+        int n = sorted.size;
+        for (int i = 0; i < n && !inserted; ++i)
         {
-            if (cur->next->data < cur->data)
+            int cur = sorted.head->data;
+            sorted.popFront();
+
+            if (val < cur)
             {
-                int temp = cur->data;
-                cur->data = cur->next->data;
-                cur->next->data = temp;
+                sorted.pushBack(val);
+                inserted = true;
             }
-            cur = cur->next;
+            sorted.pushBack(cur);
         }
+        if (!inserted)
+            sorted.pushBack(val);
+        print();
+        sorted.print();
+    }
+    for (int i = 0; sorted.size != 0; ++i)
+    {
+        pushBack(sorted.head->data);
+        sorted.popFront();
     }
 }
 void mQueue::clear()
@@ -913,20 +930,39 @@ void mStack::print()
 }
 void mStack::sort()
 {
-    for(int i = 1; i < size; ++i)
+    mStack temp;
+    mStack sorted;
+    while (size != 0)
     {
-        SNode* cur = head;
-        for(int j = i; j < size; ++j)
+        int val = head->data;
+        popFront();
+
+        while (sorted.size != 0 && sorted.head->data < val)
         {
-            if (cur->next->data < cur->data)
-            {
-                int temp = cur->data;
-                cur->data = cur->next->data;
-                cur->next->data = temp;
-            }
-            cur = cur->next;
+            temp.pushFront(sorted.head->data);
+            sorted.popFront();
         }
+        sorted.pushFront(val);
+        while (temp.size != 0)
+        {
+            sorted.pushFront(temp.head->data);
+            temp.popFront();
+        }
+        cout << "--------------------" << endl;
+        print();
+        temp.print();
+        sorted.print();
     }
+    int n = sorted.size;
+    int *a = new int[n];
+    for (int i = 0; i < n; ++i)
+    {
+        a[i] = sorted.head->data;
+        sorted.popFront();
+    }
+    for (int i = n-1; i >= 0; --i)
+        pushFront(a[i]);
+    delete a;
 }
 void mStack::clear()
 {
@@ -956,8 +992,8 @@ int main()
     list.insertBeforeObj(10, 1000);
     list.Add(1, n, nums);
     list.print();
+    cout << endl;
     list.sort();
-    list.print();
     list.clear();
     list.print();
     
@@ -971,8 +1007,8 @@ int main()
     list1.insertBeforeObj(10, 1000);
     list1.Add(1, n, nums);
     list1.print();
+    cout << endl;
     list1.sort();
-    list1.print();
     list1.clear();
     list1.print();
 
@@ -1005,4 +1041,8 @@ int main()
     stack.print();
     stack.clear();
     stack.print();
+
+    OneLinkedList l;
+    l.Add(0, n, nums);
+    l.print();
 }

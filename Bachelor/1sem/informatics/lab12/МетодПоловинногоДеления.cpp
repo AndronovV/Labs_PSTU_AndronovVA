@@ -29,6 +29,7 @@ double second_way(double l, double r, double e, fptr func)
     while (abs(r-l) > e)
     {
         x = (l + r)/2;
+        cout << x << endl;
         if (func(x) > 0)
             r = x;
         else

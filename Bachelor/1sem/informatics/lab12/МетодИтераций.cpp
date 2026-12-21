@@ -22,10 +22,14 @@ double iteration(double l, double lambda, double e, fptr func)
     double x, xn;
     x = phi(l, lambda, func);
     xn = phi(x, lambda, func);
+    cout << x << endl;
+    cout << xn << endl;
     while (abs(x-xn) > e)
     {
         x = phi(xn, lambda, func);
         xn = phi(x, lambda, func);
+        cout << x << endl;
+        cout << xn << endl;
     }
     return xn;
 }
